@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Register an account for the Antigravity To-Do app." />
+    <title>Create Account | Antigravity Task Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="brand">
+        <h1>Create Account</h1>
+        <p>Create a secure profile to start tracking your tasks.</p>
+      </div>
+
+      <div class="form-card">
+        <div id="alertContainer"></div>
+        
+        <form id="registerForm">
+          <label for="firstname">First Name</label>
+          <input type="text" id="firstname" name="firstname" placeholder="Jane" required />
+
+          <label for="lastname">Last Name</label>
+          <input type="text" id="lastname" name="lastname" placeholder="Doe" required />
+
+          <label for="phonenumber">Phone Number</label>
+          <input type="tel" id="phonenumber" name="phonenumber" placeholder="1234567890" required />
+
+          <label for="emailid">Email Address</label>
+          <input type="email" id="emailid" name="emailid" placeholder="jane.doe@example.com" required />
+
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required />
+
+          <button type="submit" id="btnSubmit">Register Account</button>
+        </form>
+
+        <p class="hint">
+          Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const alertContainer = document.getElementById('alertContainer');
+        const btnSubmit = document.getElementById('btnSubmit');
+        alertContainer.innerHTML = '';
+        
+        const payload = {
+          firstname: document.getElementById('firstname').value,
+          lastname: document.getElementById('lastname').value,
+          phonenumber: document.getElementById('phonenumber').value,
+          emailid: document.getElementById('emailid').value,
+          password: document.getElementById('password').value
+        };
+        
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Registering...';
+        
+        try {
+          const response = await fetch("{{ url_for('register') }}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          
+          const result = await response.json();
+          
+          if (response.ok) {
+            alertContainer.innerHTML = `<div class="flash flash-success">✅ ${result.message} Redirecting...</div>`;
+            setTimeout(() => {
+              window.location.href = "{{ url_for('login') }}";
+            }, 1500);
+          } else {
+            alertContainer.innerHTML = `<div class="flash flash-error">❌ ${result.message || 'An error occurred.'}</div>`;
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = 'Register Account';
+          }
+        } catch (error) {
+          alertContainer.innerHTML = `<div class="flash flash-error">❌ Network error. Please try again later.</div>`;
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Register Account';
+        }
+      });
+    </script>
+  </body>
+</html>

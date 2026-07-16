@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Manage your tasks and track priorities with the To-Do app." />
+    <title>Task Dashboard | To-Do App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}" />
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-profile">
+          <div class="avatar" id="userAvatar">
+            {{ username[0]|upper if username else 'U' }}
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" title="{{ username }}">{{ username }}</div>
+            <div class="profile-role">Productive User</div>
+          </div>
+        </div>
+
+        <!-- Sidebar Navigation (Filters) -->
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Filters</div>
+          <nav class="sidebar-nav mobile-visible">
+            <a href="#" class="nav-link active" data-filter="all">
+              <span class="nav-link-label"><span class="nav-link-icon">📁</span>All Tasks</span>
+              <span class="badge" id="badgeAll">0</span>
+            </a>
+            <a href="#" class="nav-link" data-filter="today">
+              <span class="nav-link-label"><span class="nav-link-icon">☀️</span>Today</span>
+              <span class="badge" id="badgeToday">0</span>
+            </a>
+            <a href="#" class="nav-link" data-filter="upcoming">
+              <span class="nav-link-label"><span class="nav-link-icon">📅</span>Upcoming</span>
+              <span class="badge" id="badgeUpcoming">0</span>
+            </a>
+            <a href="#" class="nav-link" data-filter="overdue">
+              <span class="nav-link-label"><span class="nav-link-icon">⚠️</span>Overdue</span>
+              <span class="badge" id="badgeOverdue">0</span>
+            </a>
+            <a href="#" class="nav-link" data-filter="completed">
+              <span class="nav-link-label"><span class="nav-link-icon">✅</span>Completed</span>
+              <span class="badge" id="badgeCompleted">0</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Sidebar Categories -->
+        <div class="sidebar-section categories-section">
+          <div class="sidebar-section-title">Categories</div>
+          <div class="categories-list">
+            <div class="category-item active" data-category="all">
+              <span class="category-indicator"><span class="dot"></span>All Categories</span>
+              <span class="badge">0</span>
+            </div>
+            <div class="category-item" data-category="Work">
+              <span class="category-indicator"><span class="dot work"></span>Work</span>
+              <span class="badge">0</span>
+            </div>
+            <div class="category-item" data-category="Personal">
+              <span class="category-indicator"><span class="dot personal"></span>Personal</span>
+              <span class="badge">0</span>
+            </div>
+            <div class="category-item" data-category="Shopping">
+              <span class="category-indicator"><span class="dot shopping"></span>Shopping</span>
+              <span class="badge">0</span>
+            </div>
+            <div class="category-item" data-category="Fitness">
+              <span class="category-indicator"><span class="dot fitness"></span>Fitness</span>
+              <span class="badge">0</span>
+            </div>
+            <div class="category-item" data-category="Finance">
+              <span class="category-indicator"><span class="dot finance"></span>Finance</span>
+              <span class="badge">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer Logout -->
+        <div class="logout-container">
+          <a href="{{ url_for('logout') }}" class="logout-btn">
+            <span>🚪</span> Logout
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN PANEL -->
+      <main class="dashboard-main">
+        <!-- Header -->
+        <header class="main-header">
+          <div class="greeting-area">
+            <h2>Hello, {{ username.split()[0] if username else 'User' }}!</h2>
+            <p id="currentDateString">Let's check what's on your agenda today.</p>
+          </div>
+          
+          <div class="header-actions">
+            <div class="search-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" class="search-input" placeholder="Search tasks..." />
+            </div>
+            <button class="btn-add" id="btnAddTask">
+              <span>➕</span> New Task
+            </button>
+          </div>
+        </header>
+
+        <!-- Stats widgets -->
+        <section class="stats-grid">
+          <!-- Progress stats circle -->
+          <div class="stats-card stats-progress-container">
+            <div class="progress-circle-wrapper">
+              <svg width="58" height="58" viewBox="0 0 38 38">
+                <defs>
+                  <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#4f46e5" />
+                  </linearGradient>
+                </defs>
+                <circle class="progress-circle-bg" cx="19" cy="19" r="16"></circle>
+                <circle class="progress-circle-bar" id="progressCircle" cx="19" cy="19" r="16"></circle>
+              </svg>
+              <div class="progress-percentage" id="progressText">0%</div>
+            </div>
+            <div class="stats-details">
+              <span class="stats-label">Completion</span>
+              <span class="stats-value" style="font-size:1.15rem; margin-top:0.15rem">Success Rate</span>
+            </div>
+          </div>
+
+          <!-- Total Tasks Count -->
+          <div class="stats-card">
+            <div class="stats-details">
+              <span class="stats-label">Total Tasks</span>
+              <span class="stats-value" id="statTotal">0</span>
+            </div>
+            <div class="stats-icon-box total">📁</div>
+          </div>
+
+          <!-- Pending Tasks Count -->
+          <div class="stats-card">
+            <div class="stats-details">
+              <span class="stats-label">Pending</span>
+              <span class="stats-value" id="statPending">0</span>
+            </div>
+            <div class="stats-icon-box pending">⏳</div>
+          </div>
+
+          <!-- Overdue Count -->
+          <div class="stats-card">
+            <div class="stats-details">
+              <span class="stats-label">Overdue</span>
+              <span class="stats-value" id="statOverdue">0</span>
+            </div>
+            <div class="stats-icon-box overdue">⚠️</div>
+          </div>
+        </section>
+
+        <!-- Tasks list and options -->
+        <section class="tasks-section">
+          <div class="section-header">
+            <h3 class="section-title">Your Tasks</h3>
+          </div>
+
+          <!-- Task Items List -->
+          <div class="tasks-list" id="tasksList">
+            <div class="empty-state">
+              <div class="empty-icon">📁</div>
+              <h3>Loading your workspace...</h3>
+              <p>Fetching tasks from database.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ADD / EDIT TASK POPUP MODAL -->
+    <div class="modal-backdrop" id="taskModal">
+      <div class="modal-wrapper">
+        <header class="modal-header">
+          <h3 id="modalTitle">Add New Task</h3>
+          <button class="modal-close" id="btnCloseModal">&times;</button>
+        </header>
+        <form id="taskForm" action="" method="POST">
+          <div class="modal-body">
+            <div>
+              <label for="taskTitle">Task Title *</label>
+              <input type="text" name="" id="taskTitle" placeholder="e.g. Design app UI landing page" required />
+            </div>
+
+            <div>
+              <label for="taskDesc">Description</label>
+              <textarea id="taskDesc" rows="3" placeholder="Provide extra details for this task..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label for="taskCategory">Category</label>
+                <select id="taskCategory">
+                  <option value="General">General</option>
+                  <option value="Work">Work</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Finance">Finance</option>
+                </select>
+              </div>
+              <div>
+                <label for="taskDueDate">Due Date</label>
+                <input type="date" id="taskDueDate" />
+              </div>
+            </div>
+
+            <div>
+              <label>Priority Level</label>
+              <div class="priority-selector">
+                <div class="priority-option low" data-priority="low">Low</div>
+                <div class="priority-option selected medium" data-priority="medium">Medium</div>
+                <div class="priority-option high" data-priority="high">High</div>
+              </div>
+            </div>
+
+            <div>
+              <label for="taskTags">Tags (comma-separated)</label>
+              <input type="text" id="taskTags" placeholder="urgent, mockup, database" />
+            </div>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary" id="btnCancelTask">Cancel</button>
+            <button type="submit" class="btn-submit">Save Task</button>
+          </footer>
+        </form>
+      </div>
+    </div>
+
+    <!-- DYNAMIC JAVASCRIPT CONTROLLER -->
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+    <script>
+      const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('currentDateString').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+    </script>
+  </body>
+</html>
